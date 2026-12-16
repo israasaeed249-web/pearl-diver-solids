@@ -13,6 +13,7 @@
   var RADIUS = 5, EYE = 1.6;
   var HEAD = '"' + ((ID.fonts && ID.fonts.heading) || "IBM Plex Sans Arabic") + '", "Segoe UI", Tahoma, sans-serif';
   var LET = ["أ", "ب", "ج", "د"];
+  var SHAPES = {"sphere": "<svg viewBox=\"0 0 120 120\" aria-hidden=\"true\"><circle cx=\"60\" cy=\"60\" r=\"46\"/><ellipse class=\"h\" cx=\"60\" cy=\"60\" rx=\"46\" ry=\"15\"/></svg>", "cube": "<svg viewBox=\"0 0 120 120\" aria-hidden=\"true\"><path d=\"M22 38H82V98H22Z M22 38L42 20H102L82 38 M102 20V80L82 98\"/><path class=\"h\" d=\"M42 20V80H102 M42 80L22 98\"/></svg>", "cuboid": "<svg viewBox=\"0 0 120 120\" aria-hidden=\"true\"><path d=\"M6 46H90V94H6Z M6 46L28 26H112L90 46 M112 26V74L90 94\"/><path class=\"h\" d=\"M28 26V74H112 M28 74L6 94\"/></svg>", "cylinder": "<svg viewBox=\"0 0 120 120\" aria-hidden=\"true\"><ellipse cx=\"60\" cy=\"26\" rx=\"34\" ry=\"12\"/><path d=\"M26 26V94 M94 26V94 M26 94A34 12 0 0 0 94 94\"/><path class=\"h\" d=\"M26 94A34 12 0 0 1 94 94\"/></svg>", "cone": "<svg viewBox=\"0 0 120 120\" aria-hidden=\"true\"><path d=\"M60 12L24 94 M60 12L96 94 M24 94A36 12 0 0 0 96 94\"/><path class=\"h\" d=\"M24 94A36 12 0 0 1 96 94\"/></svg>", "pyramid": "<svg viewBox=\"0 0 120 120\" aria-hidden=\"true\"><path d=\"M60 12L16 92L80 104L60 12 M60 12L104 78L80 104\"/><path class=\"h\" d=\"M16 92L42 68L104 78 M60 12L42 68\"/></svg>"};
 
   var n = parseInt(U.param("path"), 10);
   var paths = S.paths || [];
@@ -282,6 +283,7 @@
     var opts = U.el("div", "options"); opts.setAttribute("role", "group"); opts.setAttribute("aria-labelledby", "st-q");
     var fb = U.el("p", "fb"); fb.hidden = true; fb.setAttribute("aria-live", "polite");
     var closeBtn = U.el("button", "btn block ghost", "أغلق"); closeBtn.type = "button";
+    if (s.counts) { counting(); return; }
     var order = s.options.map(function (_, i) { return i; });
     if (s.shuffle) order = U.shuffle(order);
     order.forEach(function (i, pos) {
@@ -301,6 +303,47 @@
     }
     dlg.tabIndex = -1; dlg.style.outline = "none"; dlg.focus(); // focus the dialog, not an option (no option looks pre-chosen)
     if (s.audio && s.audio.stem) U.say(s.audio.stem);
+    /* goal stations: the pupil writes the number of faces, edges and vertices inside the tour */
+    function counting() {
+      var fig = U.el("div", "shape"); fig.innerHTML = SHAPES[s.shape] || ""; dlg.appendChild(fig);
+      var row = U.el("div", "counts"), names = ["الأوجه", "الأحرف", "الرؤوس"];
+      var inputs = names.map(function (nm, i) {
+        var lab = U.el("label", ""), inp = document.createElement("input");
+        lab.appendChild(U.el("span", "", nm));
+        inp.type = "text"; inp.inputMode = "numeric"; inp.maxLength = 2; inp.autocomplete = "off";
+        if (state.done[k]) { inp.value = U.ar(s.counts[i]); inp.disabled = true; inp.className = "right"; }
+        lab.appendChild(inp); row.appendChild(lab); return inp;
+      });
+      var check = U.el("button", "btn block", "تحقّق"); check.type = "button"; check.hidden = state.done[k];
+      check.addEventListener("click", function () {
+        var vals = inputs.map(function (x) {
+          var t = x.value.trim().replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; });
+          return /^\d+$/.test(t) ? +t : null;
+        });
+        fb.hidden = false;
+        if (vals.indexOf(null) >= 0) { fb.className = "fb bad"; fb.textContent = "اكتب عدداً في كل خانة."; return; }
+        var wrong = names.filter(function (_, i) { return vals[i] !== s.counts[i]; });
+        inputs.forEach(function (x, i) { x.className = vals[i] === s.counts[i] ? "right" : "wrong"; });
+        if (!wrong.length) {
+          if (!state.tried[k]) state.firstTry += 1;
+          state.done[k] = true; U.sfx.right();
+          inputs.forEach(function (x) { x.disabled = true; }); check.hidden = true;
+          fb.className = "fb good"; fb.textContent = "أحسنت! أعدادك صحيحة.";
+          closeBtn.textContent = state.done.every(Boolean) ? "أكمل الجولة ←" : "متابعة ←"; closeBtn.className = "btn block";
+          closeBtn.focus(); update();
+        } else {
+          state.tried[k] = true; U.sfx.wrong();
+          fb.className = "fb bad"; fb.textContent = "عدّ مرة أخرى: " + wrong.join(" و") + ".";
+        }
+      });
+      if (state.done[k]) { closeBtn.textContent = "متابعة"; closeBtn.className = "btn block"; }
+      dlg.appendChild(row); dlg.appendChild(fb); dlg.appendChild(check); dlg.appendChild(closeBtn);
+      ov.appendChild(dlg); document.body.appendChild(ov);
+      ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+      closeBtn.addEventListener("click", close);
+      document.addEventListener("keydown", esc);
+      dlg.tabIndex = -1; dlg.style.outline = "none"; dlg.focus();
+    }
     function answer(i, b) {
       var ok = i === s.answer;
       fb.hidden = false; fb.className = "fb " + (ok ? "good" : "bad");

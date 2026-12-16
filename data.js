@@ -705,8 +705,14 @@ window.SITE = {
       ],
       "title": "كرة الأعماق",
       "emoji": "⚽",
-      "question": "تأمّل الكرة. ماذا تكتشف؟",
-      "shuffle": false
+      "question": "تأمّل الكرة، ثم اكتب عدد أوجهه وأحرفه ورؤوسه.",
+      "shuffle": false,
+      "counts": [
+       0,
+       0,
+       0
+      ],
+      "shape": "sphere"
      },
      {
       "options": [
@@ -720,8 +726,14 @@ window.SITE = {
       ],
       "title": "صندوق الغوّاص",
       "emoji": "🎲",
-      "question": "عدّ أوجه المكعب وأحرفه ورؤوسه.",
-      "shuffle": false
+      "question": "تأمّل المكعب، ثم اكتب عدد أوجهه وأحرفه ورؤوسه.",
+      "shuffle": false,
+      "counts": [
+       6,
+       12,
+       8
+      ],
+      "shape": "cube"
      },
      {
       "options": [
@@ -735,8 +747,14 @@ window.SITE = {
       ],
       "title": "خزنة السفينة",
       "emoji": "📦",
-      "question": "عدّ أوجه متوازي المستطيلات وأحرفه ورؤوسه.",
-      "shuffle": false
+      "question": "تأمّل متوازي المستطيلات، ثم اكتب عدد أوجهه وأحرفه ورؤوسه.",
+      "shuffle": false,
+      "counts": [
+       6,
+       12,
+       8
+      ],
+      "shape": "cuboid"
      },
      {
       "options": [
@@ -750,8 +768,14 @@ window.SITE = {
       ],
       "title": "جرّة المرجان",
       "emoji": "🥫",
-      "question": "ماذا تكتشف في الأسطوانة؟",
-      "shuffle": false
+      "question": "تأمّل الأسطوانة، ثم اكتب عدد أوجهه وأحرفه ورؤوسه.",
+      "shuffle": false,
+      "counts": [
+       2,
+       0,
+       0
+      ],
+      "shape": "cylinder"
      },
      {
       "options": [
@@ -765,8 +789,14 @@ window.SITE = {
       ],
       "title": "قبعة البحّار",
       "emoji": "🍦",
-      "question": "ماذا تكتشف في المخروط؟",
-      "shuffle": false
+      "question": "تأمّل المخروط، ثم اكتب عدد أوجهه وأحرفه ورؤوسه.",
+      "shuffle": false,
+      "counts": [
+       1,
+       0,
+       1
+      ],
+      "shape": "cone"
      },
      {
       "options": [
@@ -780,8 +810,14 @@ window.SITE = {
       ],
       "title": "هرم الرمال",
       "emoji": "🔺",
-      "question": "عدّ أوجه الهرم وأحرفه ورؤوسه.",
-      "shuffle": false
+      "question": "تأمّل الهرم، ثم اكتب عدد أوجهه وأحرفه ورؤوسه.",
+      "shuffle": false,
+      "counts": [
+       5,
+       8,
+       5
+      ],
+      "shape": "pyramid"
      }
     ]
    }
