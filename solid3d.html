@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كنوز المجسمات في قاع البحر</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&amp;display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:Tajawal,"Segoe UI",Tahoma,sans-serif}
+body{background:linear-gradient(#7fe3f0 0%,#1b9ec4 28%,#0b5f93 62%,#072f57 100%);color:#fff;touch-action:none;user-select:none}
+.rays{position:fixed;inset:-10% -10% 30% -10%;pointer-events:none;background:repeating-linear-gradient(104deg,transparent 0 60px,rgba(255,255,255,.10) 90px,transparent 130px 200px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);animation:sway 9s ease-in-out infinite alternate}
+@keyframes sway{to{transform:translateX(60px) skewX(-4deg)}}
+canvas{position:fixed;inset:0;display:block;cursor:grab}
+button,a.btn{font-family:inherit;cursor:pointer;text-decoration:none}
+.top{position:fixed;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px;pointer-events:none}
+.title{font-size:clamp(17px,4.4vw,28px);font-weight:900;background:linear-gradient(#ffd36b,#f28c28);color:#4a2500;border:3px solid #fff3d0;border-radius:999px;padding:3px 20px;box-shadow:0 6px 18px rgba(0,0,0,.3);text-align:center}
+.solids,.tabs{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
+.solids button{position:relative;font-weight:800;font-size:clamp(12px,3.3vw,16px);border:2px solid #fff;border-radius:999px;background:rgba(4,36,66,.65);color:#fff;padding:4px 10px}
+.solids button.on{background:#ffd36b;color:#4a2500}
+.tabs button{position:relative;font-weight:800;font-size:clamp(14px,3.8vw,19px);border:3px solid rgba(255,255,255,.7);border-radius:18px;background:rgba(255,255,255,.93);color:#0b4f78;padding:4px 14px;min-width:92px;box-shadow:0 5px 14px rgba(0,0,0,.25)}
+.tabs button b{display:block;font-size:1.5em;line-height:1.1}
+.tabs button.on{background:var(--c);color:#fff;border-color:#fff;transform:translateY(3px) scale(1.04)}
+.done::after{content:"★";color:#ffc400;position:absolute;top:-10px;left:-4px;font-size:22px;text-shadow:0 1px 3px #000}
+.ask{font-weight:700;font-size:clamp(14px,3.7vw,19px);background:rgba(4,36,66,.72);border-radius:14px;padding:5px 14px;text-align:center;max-width:94vw}
+.lulu{position:fixed;right:4px;bottom:120px;width:clamp(70px,15vw,160px);pointer-events:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35));animation:bob 3.2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-14px) rotate(3deg)}}
+.bottom{position:fixed;bottom:26px;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 10px}
+.bottom button,.bottom a{font-weight:800;font-size:clamp(15px,4vw,20px);border:3px solid #fff;border-radius:999px;padding:7px 22px;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.3);background:linear-gradient(#5aa9e6,#2b72b8)}
+.bottom .go{background:linear-gradient(#38c172,#1f8f52)}
+.bottom .choice{background:linear-gradient(#ffffff,#e4f4ff);color:#0b4f78;border-color:#ffd36b;min-width:130px}
+.bottom .choice.wrong{opacity:.45;background:#ffd9d9}
+.msg{position:fixed;left:50%;bottom:96px;z-index:2;transform:translateX(-50%);background:#fff;color:#0b4f78;font-weight:800;font-size:clamp(15px,4vw,20px);border-radius:18px;border:4px solid #f28c28;padding:8px 16px;text-align:center;width:max-content;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none}
+.msg.good{border-color:#2e9e5b}
+#home{position:fixed;left:8px;bottom:130px;font-weight:800;border:2px solid #fff;border-radius:999px;background:#f28c28;color:#fff;padding:6px 12px}
+[hidden]{display:none!important}
+#photo{position:fixed;left:8px;bottom:130px;background:#fff;color:#0b4f78;border:4px solid #ffd36b;border-radius:18px;padding:6px;text-align:center;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.35);pointer-events:none}
+#photo img{display:block;width:clamp(80px,22vw,140px);height:clamp(80px,22vw,140px);object-fit:contain}
+.deep{position:fixed;inset:0;background:#03264a;opacity:0;pointer-events:none;transition:opacity 2s}
+.lulu{transition:right 3s ease-in-out,bottom 3s ease-in-out,width 3s ease-in-out}
+body.intro .top,body.intro .bottom{display:none}
+body.intro .lulu{right:calc(50% - 95px);bottom:52%;width:190px}
+body.diving .top,body.diving .bottom{visibility:hidden}
+#intro{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);width:min(92vw,520px);text-align:center;background:rgba(255,255,255,.96);color:#0b4f78;border:4px solid #ffd36b;border-radius:26px;padding:14px 18px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+#intro h2{font-size:clamp(20px,5.5vw,30px);font-weight:900;margin-bottom:6px}
+#intro p{font-size:clamp(15px,4vw,20px);font-weight:700;margin-bottom:12px}
+#go{font-family:inherit;font-weight:900;font-size:clamp(18px,5vw,26px);color:#fff;background:linear-gradient(#ffa63d,#e8711a);border:3px solid #fff;border-radius:999px;padding:9px 34px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.trail span{font-weight:800;font-size:clamp(12px,3.3vw,16px);border:2px solid #fff;border-radius:999px;background:rgba(4,36,66,.65);color:#fff;padding:3px 10px;min-width:34px;text-align:center}
+.trail span.on{background:#ffd36b;color:#4a2500}
+.trail span.got{background:#2e9e5b}
+/* the builder adds the credit footer */
+body>footer{position:fixed;bottom:0;left:0;right:0;padding:2px!important;font-size:11px!important;pointer-events:none}
+</style>
+</head>
+<body class="intro">
+<div class="rays"></div>
+<div class="deep" id="deep"></div>
+<div class="top">
+  <h1 class="title" id="title">🦪 كنوز المجسمات</h1>
+  <div class="solids trail" id="solids"></div>
+  <div class="tabs" id="tabs"></div>
+  <p class="ask" id="ask">نجهّز قاع البحر…</p>
+</div>
+<img class="lulu" src="img/diver.png" alt="لؤلؤ الغوّاص">
+<p class="msg" id="msg" hidden></p>
+<figure id="photo" hidden><img alt=""><figcaption></figcaption></figure>
+<button id="home" type="button" hidden>⌖ ارجع إلى الكنز</button>
+<div class="bottom" id="bottom"></div>
+<div id="intro"><h2 id="intro-title">🤿 رحلة الغوص</h2><p id="intro-text">لؤلؤ الغوّاص سينزل إلى المحيط ليبحث عن الكنز.</p><button id="go" type="button">ابدأ الغوص ↓</button></div>
+
+<script src="data.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+let THREE;
+try { THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"); }
+catch (e) { $("ask").textContent = "تعذّر تحميل المشهد. تأكد من اتصال الإنترنت ثم حدّث الصفحة."; throw e; }
+
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const q = new URLSearchParams(location.search);
+const N = ["1", "2", "3"].includes(q.get("path")) ? +q.get("path") : 0;
+const PATH = window.SITE.paths.find(p => p.n === N);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.insertBefore(renderer.domElement, document.querySelector(".top"));
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0b5f93, 13, 36);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 120);
+scene.add(new THREE.HemisphereLight(0xd8fbff, 0x35608a, 1.9));
+const sun = new THREE.DirectionalLight(0xfff0c8, 2.0); sun.position.set(3, 8, 6); scene.add(sun);
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .55, metalness: .1, ...extra });
+const world = new THREE.Group(); scene.add(world);
+const add = (geo, material, parent = world) => { const m = new THREE.Mesh(geo, material); parent.add(m); return m; };
+let seed = 7; const rnd = (a, b) => a + ((seed = (seed * 16807) % 2147483647) / 2147483647) * (b - a);
+
+/* ---------- the sea all around the pupil (360°) ---------- */
+const FLOOR = -3.3, EYE = V(0, 1.8, 12.8);
+const bed = new THREE.PlaneGeometry(100, 100, 90, 90), bp = bed.attributes.position;
+for (let i = 0; i < bp.count; i++) bp.setZ(i, Math.sin(bp.getX(i) * .7) * .18 + Math.cos(bp.getY(i) * .9) * .15 + rnd(-.05, .05));
+bed.computeVertexNormals();
+const floor = add(bed, mat(0xe9c98a, { roughness: .95 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, FLOOR, 6);
+const weeds = [], fishes = [];
+function coral(x, z, color, s) {
+  const g = new THREE.Group(); g.position.set(x, FLOOR, z); g.scale.setScalar(s); world.add(g);
+  const m0 = mat(color);
+  const branch = (parent, len, rad, depth) => {
+    add(new THREE.CylinderGeometry(rad * .65, rad, len, 7), m0, parent).position.y = len / 2;
+    const tip = new THREE.Group(); tip.position.y = len; parent.add(tip);
+    add(new THREE.SphereGeometry(rad * .75, 8, 8), m0, tip);
+    if (depth > 0) for (const side of [-1, 1]) { const b = new THREE.Group(); b.rotation.set(rnd(-.4, .4), 0, side * rnd(.35, .8)); tip.add(b); branch(b, len * .75, rad * .65, depth - 1); }
+  };
+  branch(g, .75, .14, 2);
+}
+function weed(x, z) {
+  const g = new THREE.Group(); g.position.set(x, FLOOR, z); world.add(g);
+  const m0 = mat(rnd(0, 1) > .5 ? 0x2fbf71 : 0x17a589);
+  let parent = g;
+  for (let i = 0; i < 7; i++) {
+    const seg = new THREE.Group(); seg.position.y = i ? .34 : 0; parent.add(seg);
+    const leaf = add(new THREE.SphereGeometry(.2, 8, 8), m0, seg); leaf.scale.set(.55 - i * .04, 1.15, .25); leaf.position.y = .17;
+    weeds.push({ seg, i, phase: x }); parent = seg;
+  }
+}
+const COLORS = [0xff6f91, 0xff9f43, 0xb86bff, 0xff5e7e, 0xffc048];
+for (const [x, z, c, s] of [[-4.6, -1.5, 0, 1.2], [4.7, -2, 1, 1.35], [-6.5, -5, 2, 1.5], [6.8, -6, 3, 1.6], [-2.8, -6, 4, 1], [2.7, -7, 0, 1.1]]) coral(x, z, COLORS[c], s);
+for (const [x, z] of [[-3.6, -3], [3.5, -3.5], [-5.5, -2.5], [5.8, -3], [-1.8, -8], [1.4, -9]]) weed(x, z);
+for (let i = 0; i < 26; i++) {                       // ring around the pupil, seen when turning
+  const a = i / 26 * Math.PI * 2, r = rnd(10, 17), x = Math.sin(a) * r, z = EYE.z + Math.cos(a) * r;
+  if (i % 2) coral(x, z, COLORS[i % 5], rnd(1.2, 2.2)); else weed(x, z);
+}
+for (let i = 0; i < 45; i++) { const r = add(new THREE.DodecahedronGeometry(rnd(.18, .7)), mat(0x6f8fa8, { flatShading: true })); r.position.set(rnd(-16, 16), FLOOR, rnd(-12, 30)); if (Math.hypot(r.position.x, r.position.z) < 3.5) r.position.x += 7; }
+for (let i = 0; i < 14; i++) add(new THREE.SphereGeometry(rnd(.08, .15), 16, 16), mat(0xfff6ee, { roughness: .15, metalness: .35 })).position.set(rnd(-4, 4), FLOOR + .2, rnd(-2.5, 1.5));
+const stand = add(new THREE.CylinderGeometry(2.1, 2.6, .7, 32), mat(0xc98f5a)); stand.position.y = FLOOR + .45;
+const rim = add(new THREE.TorusGeometry(2.1, .11, 10, 40), mat(0xffd36b, { metalness: .5 })); rim.rotation.x = Math.PI / 2; rim.position.y = FLOOR + .82;
+for (let i = 0; i < 18; i++) {
+  const g = new THREE.Group(), m0 = mat([0xffa62b, 0xffe14d, 0xff6b6b, 0x7ee8fa][i % 4]);
+  add(new THREE.SphereGeometry(.28, 16, 12), m0, g).scale.set(1.5, .9, .55);
+  const tail = add(new THREE.ConeGeometry(.22, .32, 4), m0, g); tail.rotation.z = -Math.PI / 2; tail.position.x = -.52; tail.scale.z = .3;
+  for (const z of [.15, -.15]) add(new THREE.SphereGeometry(.05, 8, 8), mat(0x10243a), g).position.set(.27, .06, z);
+  scene.add(g); fishes.push({ g, y: rnd(-1.5, 4), z: i < 10 ? rnd(-11, -4) : rnd(20, 27), speed: rnd(.5, 1.3) * (i % 2 ? 1 : -1), off: rnd(0, 34) });
+}
+const bubbles = [], bubbleMat = mat(0xdffaff, { transparent: true, opacity: .35, roughness: .05 });
+for (let i = 0; i < 90; i++) { const b = add(new THREE.SphereGeometry(rnd(.04, .13), 10, 10), bubbleMat, scene); b.position.set(rnd(-14, 14), rnd(FLOOR, 7), rnd(-8, 28)); if (b.position.z > 4) b.position.x = (b.position.x < 0 ? -1 : 1) * (Math.abs(b.position.x) + 4); bubbles.push({ b, v: rnd(.4, 1.1) }); }
+
+/* ---------- the water surface seen from below ---------- */
+const sea = new THREE.PlaneGeometry(70, 30, 70, 20); sea.rotateX(Math.PI / 2);
+const water = add(sea, new THREE.MeshBasicMaterial({ color: 0xd8fbff, transparent: true, opacity: .6, side: THREE.DoubleSide, fog: false, wireframe: false }), scene);
+water.position.set(0, 4.7, -12);
+let diving = null;
+function dive(dur, first, mid, done) {
+  diving = { t: 0, dur: calm ? .1 : dur, first, mid, done, half: false };
+  document.body.classList.add("diving"); stage.visible = false; say("");
+  [0, 1, 2, 3, 4].forEach(i => setTimeout(() => beep(520 - i * 60), i * 260));
+}
+
+/* ---------- the treasure chest ---------- */
+let lidOpen = null;
+function chest() {
+  const g = new THREE.Group(), wood = mat(0x8a4f24, { roughness: .8 }), gold = mat(0xffd36b, { metalness: .6, roughness: .3 });
+  const body = add(new THREE.BoxGeometry(2.8, 1.3, 1.6), wood, g); body.position.y = -.55;
+  for (const x of [-1.1, 0, 1.1]) add(new THREE.BoxGeometry(.18, 1.36, 1.66), gold, g).position.set(x, -.55, 0);
+  const lid = new THREE.Group(); lid.position.set(0, .12, -.8); g.add(lid);
+  const top = add(new THREE.CylinderGeometry(.8, .8, 2.8, 28, 1, false, 0, Math.PI), mat(0x9b5a2b, { side: THREE.DoubleSide }), lid); top.rotation.z = Math.PI / 2; top.position.z = .8;
+  for (const x of [-1.1, 0, 1.1]) { const band = add(new THREE.TorusGeometry(.82, .08, 8, 24, Math.PI), gold, lid); band.rotation.y = Math.PI / 2; band.position.set(x, 0, .8); }
+  add(new THREE.BoxGeometry(.4, .45, .12), gold, g).position.set(0, -.15, .86);
+  for (let i = 0; i < 40; i++) add(new THREE.SphereGeometry(rnd(.1, .18), 12, 12), i % 3 ? gold : mat(0xfff6ee, { metalness: .4, roughness: .15 }), g).position.set(rnd(-1.15, 1.15), rnd(-.05, .25), rnd(-.55, .55));
+  return { g, lid, walls: [body, top] };
+}
+
+/* ---------- the six solids ---------- */
+const GOLD = 0xffd36b, PEARL = 0xfff6ee, TEAL = 0x35d0c3;
+function solid(type) {
+  const g = new THREE.Group(), items = { face: [], edge: [], vertex: [] }, walls = [], curved = [];
+  const face = (mesh, at) => { g.add(mesh); walls.push(mesh); items.face.push({ kind: "face", mesh, hit: mesh, base: TEAL, at, n: 0 }); };
+  const faceMat = () => mat(TEAL, { metalness: .25, roughness: .35, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const vertex = p => {
+    const mesh = add(new THREE.SphereGeometry(.14, 20, 16), mat(PEARL, { metalness: .4, roughness: .15 }), g); mesh.position.copy(p);
+    const hit = add(new THREE.SphereGeometry(.36, 10, 8), new THREE.MeshBasicMaterial({ visible: false }), g); hit.position.copy(p);
+    items.vertex.push({ kind: "vertex", mesh, hit, base: PEARL, at: p.clone().add(p.clone().normalize().multiplyScalar(.34)), n: 0 });
+  };
+  const edge = (a, b) => {
+    const len = a.distanceTo(b), mid = a.clone().add(b).multiplyScalar(.5);
+    const quat = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
+    const mesh = add(new THREE.CylinderGeometry(.07, .07, len, 12), mat(GOLD, { metalness: .5 }), g);
+    const hit = add(new THREE.CylinderGeometry(.24, .24, len - .5, 8), new THREE.MeshBasicMaterial({ visible: false }), g);
+    for (const o of [mesh, hit]) { o.position.copy(mid); o.quaternion.copy(quat); }
+    items.edge.push({ kind: "edge", mesh, hit, base: GOLD, at: mid.clone().add(mid.clone().normalize().multiplyScalar(.25)), n: 0 });
+  };
+  const poly = (pts, faces) => {
+    const seen = new Set();
+    for (const f of faces) {
+      const tri = []; for (let i = 1; i < f.length - 1; i++) tri.push(pts[f[0]], pts[f[i]], pts[f[i + 1]]);
+      const geo = new THREE.BufferGeometry().setFromPoints(tri); geo.computeVertexNormals();
+      const c = f.reduce((s, i) => s.add(pts[i]), V(0, 0, 0)).divideScalar(f.length);
+      const nor = pts[f[1]].clone().sub(pts[f[0]]).cross(pts[f[2]].clone().sub(pts[f[0]])).normalize(); if (nor.dot(c) < 0) nor.negate();
+      face(new THREE.Mesh(geo, faceMat()), c.clone().add(nor.multiplyScalar(.3)));
+      f.forEach((a, i) => { const b = f[(i + 1) % f.length], key = Math.min(a, b) + "-" + Math.max(a, b); if (!seen.has(key)) { seen.add(key); edge(pts[a], pts[b]); } });
+    }
+    pts.forEach(vertex);
+  };
+  const box = (x, y, z) => poly(
+    [V(-x, -y, -z), V(x, -y, -z), V(x, y, -z), V(-x, y, -z), V(-x, -y, z), V(x, -y, z), V(x, y, z), V(-x, y, z)],
+    [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 3, 7, 4]]);
+  const surface = geo => { const m = add(geo, mat(0x2bb5c9, { metalness: .3, roughness: .3, side: THREE.DoubleSide }), g); walls.push(m); curved.push(m); };
+  const disc = (r, y) => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), faceMat()); m.rotation.x = y > 0 ? -Math.PI / 2 : Math.PI / 2; m.position.y = y; face(m, V(0, y + Math.sign(y) * .3, 0));
+    const ring = add(new THREE.TorusGeometry(r, .035, 8, 60), mat(0xbdf7ef), g); ring.rotation.x = Math.PI / 2; ring.position.y = y;
+  };
+  if (type === "cube") box(1.15, 1.15, 1.15);
+  if (type === "cuboid") box(1.65, .95, .95);
+  if (type === "half") box(.575, 1.15, 1.15);
+  if (type === "pyramid") poly([V(-1.35, -.8, -1.35), V(1.35, -.8, -1.35), V(1.35, -.8, 1.35), V(-1.35, -.8, 1.35), V(0, 1.6, 0)],
+    [[0, 1, 2, 3], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]]);
+  if (type === "sphere") {
+    surface(new THREE.SphereGeometry(1.45, 48, 36));
+    for (const r of [[0, 0, 0], [Math.PI / 2, 0, 0]]) add(new THREE.TorusGeometry(1.455, .02, 6, 80), mat(0xbdf7ef), g).rotation.set(...r);
+  }
+  if (type === "cylinder") { surface(new THREE.CylinderGeometry(1.1, 1.1, 2.4, 48, 1, true)); disc(1.1, 1.2); disc(1.1, -1.2); }
+  if (type === "cone") { surface(new THREE.ConeGeometry(1.35, 2.6, 48, 1, true)); disc(1.35, -1.3); vertex(V(0, 1.3, 0)); }
+  return { g, items, walls, curved };
+}
+
+/* ---------- the stage holds what the pupil turns ---------- */
+const stage = new THREE.Group(); scene.add(stage);
+let models = [], tweens = [];
+function show(...types) {
+  stage.clear(); tweens = []; models = types.map(t => { const s = solid(t); stage.add(s.g); return s; });
+  stage.rotation.set(.45, -.6, 0); return models;
+}
+const slide = (obj, x, delay = 0) => tweens.push({ obj, from: obj.position.x, to: x, t: -delay });
+
+/* ---------- messages and sound ---------- */
+function say(text, good, keep) { const m = $("msg"); m.textContent = text; m.className = "msg" + (good ? " good" : ""); m.hidden = !text; clearTimeout(say.t); if (text && !keep) say.t = setTimeout(() => m.hidden = true, 4500); }
+let ac;
+function beep(f) { try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .25); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .26); } catch (e) {} }
+const win = () => { beep(880); setTimeout(() => beep(1175), 160); };
+function button(text, cls, fn) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.className = cls; b.onclick = fn; $("bottom").appendChild(b); return b; }
+let tapHandler = null, lift = null;
+/* what belongs to one game only, and what it animates */
+const props = new THREE.Group(); scene.add(props);
+let anims = [], gesture = null, noTurn = false;
+const off = { x: 0, y: 0 };
+function calmStage() { gesture = null; tapHandler = null; noTurn = false; anims = []; off.x = off.y = 0; lift = null; props.clear(); $("photo").hidden = true; stage.position.set(0, 0, 0); stage.scale.setScalar(1); }
+/* the end of every journey: one last dive, a prize, then the assessment */
+function finish(id, text, prize = treasure) {
+  $("bottom").innerHTML = ""; tapHandler = null; gesture = null;
+  let p;
+  dive(2.6, false, () => {
+    calmStage(); $("tabs").innerHTML = ""; stand.visible = rim.visible = true;
+    stage.clear(); tweens = []; p = prize(); models = [p]; stage.add(p.g); stage.rotation.set(.25, -.45, 0);
+  }, () => {
+    $("title").textContent = p.title;
+    $("ask").textContent = text + " " + p.hint;
+    tapHandler = ray => {
+      if (!ray.intersectObjects(p.walls, false)[0]) return;
+      tapHandler = null; win(); setTimeout(win, 400); p.open();
+      $("ask").textContent = p.after;
+      const a = document.createElement("a"); a.className = "btn go"; a.href = "assessment.html?id=" + id; a.textContent = "🎁 افتح التقييم ←"; $("bottom").appendChild(a);
+      button("↺ غُص من جديد", "", () => location.reload());
+    };
+  });
+}
+function treasure() {
+  const c = chest();
+  return { ...c, title: "🏆 وصلتَ إلى الكنز!", hint: "المس الصندوق لتفتحه.", after: "الكنز هو التحدي الأخير: أجب عن أسئلة التقييم.",
+    open() { lidOpen = c.lid; const glow = new THREE.PointLight(0xffe29a, 30, 8); glow.position.set(0, .6, .2); c.g.add(glow); } };
+}
+
+/* ========== goal: dive, find each solid, count it, go deeper, reach the treasure ========== */
+const KINDS = {
+  face:   { name: "الأوجه", color: "#f28c28", ask: "المس كل وجه مسطح ليتلوّن، واسحب المجسم لتقلبه." },
+  edge:   { name: "الأحرف", color: "#d6337c", ask: "المس كل حرف (الخط الذي يلتقي فيه وجهان)." },
+  vertex: { name: "الرؤوس", color: "#7b4fd6", ask: "المس كل رأس (ملتقى الأحرف، أو قمة المخروط)." },
+};
+const SIX = [["sphere", "الكرة"], ["cube", "المكعب"], ["cuboid", "متوازي المستطيلات"], ["cylinder", "الأسطوانة"], ["cone", "المخروط"], ["pyramid", "الهرم"]];
+function goal() {
+  let idx = 0, mode = "face", found = false;
+  const progress = SIX.map(() => ({ face: false, edge: false, vertex: false }));
+  const counted = k => models[0].items[k].filter(i => i.n).length;
+  function sprite(n, color) {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); g.lineWidth = 10; g.strokeStyle = color; g.stroke();
+    g.fillStyle = "#12324a"; g.font = "900 70px Tajawal, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(AR(n), 64, 68);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) })); s.scale.setScalar(.42); return s;
+  }
+  function trail() {
+    $("solids").innerHTML = "";
+    SIX.forEach(([, name], i) => {
+      const got = Object.values(progress[i]).every(Boolean), s = document.createElement("span");
+      s.textContent = got ? "✓ " + name : i === idx && found ? name : AR(i + 1);
+      s.className = got ? "got" : i === idx ? "on" : ""; $("solids").appendChild(s);
+    });
+    const t = document.createElement("span"); t.textContent = "🧰 الكنز"; $("solids").appendChild(t);
+  }
+  function refresh() {
+    for (const [k, list] of Object.entries(models[0].items)) for (const it of list) {
+      const on = k === mode && it.n; it.mesh.material.color.set(on ? KINDS[k].color : it.base); if (it.label) it.label.visible = !!on;
+    }
+    trail(); $("tabs").innerHTML = "";
+    for (const [k, K] of Object.entries(KINDS)) {
+      const b = document.createElement("button"); b.type = "button"; b.style.setProperty("--c", K.color);
+      b.className = (k === mode ? "on " : "") + (progress[idx][k] ? "done" : "");
+      b.innerHTML = K.name + "<b>" + AR(counted(k)) + "</b>"; b.onclick = () => { mode = k; say(""); refresh(); }; $("tabs").appendChild(b);
+    }
+    $("ask").textContent = SIX[idx][1] + ": " + KINDS[mode].ask + " إن لم تجد شيئاً فاضغط تحقّق.";
+  }
+  /* the solid lies small on the sea bed until the pupil touches it */
+  function hide() {
+    stage.scale.setScalar(.45); stage.position.set(0, -1.7, 0); lift = { y: -1.7, ty: -1.7, s: .45, ts: .45 };
+  }
+  function search() {
+    found = false; mode = "face"; $("tabs").innerHTML = ""; $("bottom").innerHTML = ""; trail();
+    $("title").textContent = "🫧 العمق " + AR(idx + 1);
+    $("ask").textContent = "لمحتُ مجسماً في القاع! المسه لترفعه.";
+    tapHandler = ray => {
+      if (!ray.intersectObjects(models[0].walls, false)[0]) return;
+      found = true; lift.ty = 0; lift.ts = 1; win(); say("وجدتَ " + SIX[idx][1] + "! عُدّ أوجهه وأحرفه ورؤوسه.", true);
+      tapHandler = count; refresh();
+      button("✔ تحقّق", "go", check);
+      button("↺ من جديد", "", () => { for (const it of models[0].items[mode]) { if (it.label) models[0].g.remove(it.label); it.label = null; it.n = 0; } progress[idx][mode] = false; say(""); refresh(); });
+    };
+  }
+  function check() {
+    const K = KINDS[mode], total = models[0].items[mode].length, n = counted(mode);
+    if (n < total) { say(n ? "عددتَ " + AR(n) + " فقط. اقلب المجسم وابحث عن الباقي." : "انظر جيداً: المس " + K.name + " ثم اضغط تحقّق."); beep(220); return; }
+    progress[idx][mode] = true; win();
+    const next = Object.keys(KINDS).find(k => !progress[idx][k]);
+    const result = "أحسنت! عدد " + K.name + " في " + SIX[idx][1] + ": " + AR(total) + ".";
+    if (next) { mode = next; say(result, true); refresh(); return; }
+    refresh(); tapHandler = null; say(result, true, true); $("bottom").innerHTML = "";
+    $("ask").textContent = "اكتمل " + SIX[idx][1] + "! " + (idx < SIX.length - 1 ? "المجسم التالي أعمق." : "الكنز قريب جداً.");
+    button(idx < SIX.length - 1 ? "🤿 غُص أعمق ↓" : "🤿 غُص إلى الكنز ↓", "go", () => {
+      $("bottom").innerHTML = "";
+      if (idx === SIX.length - 1) { finish("goal", "🏆 عددتَ المجسمات الستة كلها!"); return; }
+      idx++; $("deep").style.opacity = idx * .06;
+      dive(2.4, false, () => { show(SIX[idx][0]); hide(); }, search);
+    });
+  }
+  function count(ray) {
+    const m = models[0], targets = m.items[mode].map(i => i.hit);
+    const hit = ray.intersectObjects(targets, false)[0], wall = ray.intersectObjects(m.walls, false)[0];
+    if (hit && !(wall && hit.distance > wall.distance + .3)) {
+      const it = m.items[mode].find(i => i.hit === hit.object);
+      if (it.n) { say("عددتَ هذا من قبل، ابحث عن غيره."); return; }
+      it.n = counted(mode) + 1; it.label = sprite(it.n, KINDS[mode].color); it.label.position.copy(it.at); m.g.add(it.label); beep(440 + it.n * 40); refresh();
+    } else if (mode === "face" && wall && m.curved.includes(wall.object)) say("هذا سطح منحنٍ وليس وجهاً مسطحاً.");
+  }
+  window.SOLID = { get model() { return models[0]; }, counted, camera, stage };
+  show(SIX[0][0]); hide(); search();
+}
+
+/* ---------- shared by the three path games ---------- */
+function chips(total, got, icon) {
+  $("solids").innerHTML = "";
+  if (total > 7) { const s = document.createElement("span"); s.className = "on"; s.textContent = icon + " في الشبكة: " + AR(got) + " من " + AR(total); $("solids").appendChild(s); return; }
+  for (let i = 0; i < total; i++) { const s = document.createElement("span"); s.textContent = i < got ? icon : AR(i + 1); s.className = i < got ? "got" : i === got ? "on" : ""; $("solids").appendChild(s); }
+}
+function label(text, width = 3.3) {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 128;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.strokeStyle = "#f28c28"; g.lineWidth = 10; g.beginPath(); g.roundRect(6, 6, 500, 116, 40); g.fill(); g.stroke();
+  g.fillStyle = "#0b4f78"; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl";
+  let size = 62; do { g.font = "900 " + size + "px Tajawal, sans-serif"; size -= 2; } while (g.measureText(text).width > 470 && size > 20);
+  g.fillText(text, 256, 68);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(width, width / 4, 1); s.renderOrder = 5; return s;
+}
+const unitsPerPixel = () => 2 * camera.position.distanceTo(V(0, 1.15, 0)) * Math.tan(Math.PI / 8) / innerHeight;
+const screenOf = v => { const p = v.clone().project(camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; };
+
+/* ========== path 1 (low): pearl shells — open a shell, turn the solid, name it ========== */
+function shells() {
+  const NAMES = { sphere: "الكرة", cube: "المكعب", cylinder: "الأسطوانة", cone: "المخروط", cuboid: "متوازي المستطيلات", pyramid: "الهرم" };
+  const LIKE = { sphere: ["ball", "كرة القدم"], cube: ["cube", "مكعب الخشب"], cylinder: ["can", "علبة المعدن"], cone: ["cone", "قمع الحفلة"], cuboid: ["shoebox", "علبة الحذاء"], pyramid: ["pyramid", "هرم الخشب"] };
+  const ROUNDS = [["sphere", "cube", "cylinder"], ["cone", "cuboid", "pyramid"]];
+  let round = 0, pearls = 0, opened = 0, shellList = [];
+  stand.visible = rim.visible = false;
+  function shell(x) {
+    const g = new THREE.Group(); g.position.set(x, -1.9, .4); props.add(g);
+    const skin = () => mat(0xff9fb8, { side: THREE.DoubleSide, roughness: .35, metalness: .25 });
+    const bottom = add(new THREE.SphereGeometry(.95, 20, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), skin(), g); bottom.scale.y = .45;
+    const hinge = new THREE.Group(); hinge.position.z = -.95; g.add(hinge);
+    const top = add(new THREE.SphereGeometry(.95, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), skin(), hinge); top.scale.y = .55; top.position.z = .95;
+    for (let i = 0; i < 7; i++) { const rib = add(new THREE.TorusGeometry(.955, .03, 6, 30, Math.PI), mat(0xffd6e0), hinge); rib.position.z = .95; rib.rotation.y = i / 7 * Math.PI; rib.scale.y = .56; }
+    const pearl = add(new THREE.SphereGeometry(.24, 20, 16), mat(0xfff6ee, { metalness: .5, roughness: .12 }), g); pearl.position.y = .1;
+    return { g, hinge, pearl, top, bottom, angle: 0, used: false };
+  }
+  anims.push(dt => { for (const s of shellList) s.hinge.rotation.x += (s.angle - s.hinge.rotation.x) * Math.min(1, dt * 5); });
+  function closed() {
+    stage.clear(); models = []; $("photo").hidden = true; $("bottom").innerHTML = ""; say("");
+    $("title").textContent = "🐚 محارات اللؤلؤ";
+    $("ask").textContent = "المس محارة مغلقة لتفتحها وترى المجسم الذي تخبئه.";
+    chips(6, pearls, "⚪");
+    tapHandler = ray => {
+      const i = shellList.findIndex(s => !s.used && ray.intersectObjects([s.top, s.bottom], false)[0]);
+      if (i >= 0) open(i);
+    };
+  }
+  function open(i) {
+    const s = shellList[i], type = ROUNDS[round][i]; tapHandler = null; s.used = true; s.angle = -1.7; s.pearl.visible = false; win();
+    show(type); stage.scale.setScalar(.75); off.y = .7;
+    $("ask").textContent = "دوّر المجسم وتأمّله. ما اسمه؟";
+    ROUNDS[round].forEach(t => {
+      const b = button(NAMES[t], "choice", () => {
+        if (t !== type) { b.classList.add("wrong"); b.disabled = true; beep(220); say("ليس " + NAMES[t] + ". دوّره وتأمّله من كل جهة."); return; }
+        win(); pearls++; opened++; chips(6, pearls, "⚪");
+        const [img, thing] = LIKE[type]; $("photo").querySelector("img").src = "img/" + img + ".jpg"; $("photo").querySelector("figcaption").textContent = "مثل " + thing; $("photo").hidden = false;
+        say("أحسنت! " + NAMES[type] + "، وأخذتَ لؤلؤة.", true, true); $("bottom").innerHTML = "";
+        button("التالي ←", "go", () => {
+          off.y = 0;
+          if (opened < 3) closed();
+          else if (round === 0) { round = 1; opened = 0; deal(); closed(); }
+          else find(0);
+        });
+      });
+    });
+  }
+  function deal() { props.clear(); shellList = [-2.2, 0, 2.2].map(shell); }
+  const HUNT = [["cylinder", ["sphere", "cylinder", "cube"]], ["cuboid", ["cuboid", "cube", "cone"]], ["cone", ["pyramid", "cylinder", "cone"]]];
+  function find(k) {
+    const [target, types] = HUNT[k]; props.clear(); shellList = []; $("photo").hidden = true; $("bottom").innerHTML = ""; say("");
+    show(...types); noTurn = true; stage.rotation.set(0, 0, 0); stage.scale.setScalar(.6); off.y = 0;
+    models.forEach((m, j) => { m.g.position.x = (j - 1) * 3.6; m.g.rotation.set(.45, -.6, 0); });
+    $("title").textContent = "🔎 ابحث عن المجسم";
+    $("ask").textContent = "أين " + NAMES[target] + "؟ المسه.";
+    tapHandler = ray => {
+      const j = models.findIndex(m => ray.intersectObjects(m.walls, false)[0]); if (j < 0) return;
+      if (types[j] !== target) { beep(220); say("لمستَ " + NAMES[types[j]] + ". ابحث عن " + NAMES[target] + "."); return; }
+      tapHandler = null; win(); say("أحسنت! وجدتَ " + NAMES[target] + ".", true, true);
+      anims.push(dt => { models[j] && (models[j].g.rotation.y += dt * 3); });
+      button("التالي ←", "go", () => { anims = []; if (k + 1 < HUNT.length) find(k + 1); else finish("path1", "🏅 سمّيتَ المجسمات كلها!", necklace); });
+    };
+  }
+  deal(); closed();
+}
+function necklace() {
+  const g = new THREE.Group(), walls = [];
+  const pearlMat = mat(0xfff6ee, { metalness: .55, roughness: .1 });
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; walls.push(add(new THREE.SphereGeometry(.24, 20, 16), pearlMat, g)); walls[i].position.set(Math.cos(a) * 1.9, Math.sin(a) * 1.45, 0); }
+  const gem = add(new THREE.OctahedronGeometry(.55), mat(0xff5e7e, { metalness: .5, roughness: .15 }), g); gem.position.y = -1.95;
+  const hit = add(new THREE.CircleGeometry(2.2, 24), new THREE.MeshBasicMaterial({ visible: false }), g); walls.push(hit);
+  return { g, walls, title: "📿 صنعتَ عقد اللؤلؤ!", hint: "المس العقد ليلمع.", after: "عقدك جاهز. أجب عن أسئلة التقييم لتحتفظ به.",
+    open() { const glow = new THREE.PointLight(0xfff0c0, 25, 8); glow.position.z = 1; g.add(glow); anims.push(dt => { g.rotation.y += dt * 1.4; gem.rotation.y += dt * 3; }); } };
+}
+
+/* ========== path 2 (middle): the fisherman's baskets — test on the ramp, then drag to a basket ========== */
+let caught = [];
+function baskets() {
+  const TYPE = { "كرة": "sphere", "أسطوانة": "cylinder", "مكعب": "cube", "متوازي مستطيلات": "cuboid", "مخروط": "cone", "هرم": "pyramid" };
+  const steps = [];
+  PATH.activity.levels.forEach((lv, r) => {
+    const bins = lv.bins || ["له رؤوس", "ليس له رؤوس"];
+    for (const it of lv.items) steps.push({ round: r, prompt: lv.prompt, label: it.label, bins, answer: lv.type === "sort" ? it.bin : it.ok ? 0 : 1 });
+  });
+  let i = 0, good = 0;
+  stand.visible = rim.visible = false; caught = [];
+  function basket(x, text, color) {
+    const g = new THREE.Group(); g.position.set(x, -2.3, .3); props.add(g);
+    const straw = mat(color, { side: THREE.DoubleSide, roughness: .9 });
+    add(new THREE.CylinderGeometry(1.05, .7, 1.1, 18, 1, true), straw, g);
+    for (const [r, y] of [[1.05, .55], [.88, 0], [.72, -.5]]) { const t = add(new THREE.TorusGeometry(r, .09, 8, 28), mat(0x8a5a2b), g); t.rotation.x = Math.PI / 2; t.position.y = y; }
+    const l = label(text, 2.7); l.position.set(0, 1.05, .6); g.add(l);
+  }
+  function load() {
+    const s = steps[i], type = TYPE[s.label], test = /يتدحرج/.test(s.bins[0]);
+    props.clear(); anims = []; off.x = off.y = 0; say(""); $("bottom").innerHTML = "";
+    show(type); noTurn = true; stage.scale.setScalar(.65);
+    basket(2.35, s.bins[0], 0xd9a35b); basket(-2.35, s.bins[1], 0xb98a6a);
+    chips(steps.length, good, "🐟");
+    $("title").textContent = "🧺 " + s.label;
+    let ready = !test, t = 0;
+    if (test) {
+      const ramp = add(new THREE.BoxGeometry(4.2, .14, 1.6), mat(0x9b6a3c), props); ramp.position.set(0, -.55, 0); ramp.rotation.z = .2;
+      off.x = 1.6; off.y = .5;
+      $("ask").textContent = "الجولة " + AR(s.round + 1) + ": المس المجسم لتدفعه على المنحدر. هل يتدحرج؟";
+      tapHandler = ray => {
+        if (ray.ray.distanceToPoint(stage.position) > 1.5) return;
+        tapHandler = null; beep(330);
+        const rolls = s.answer === 0;
+        anims.push(dt => {
+          if (ready) return;
+          t += dt; const k = Math.min(1, t / (rolls ? 1.5 : 1.8));
+          const x = 1.6 - (rolls ? 3.2 * k * k : .7 * Math.sin(k * Math.PI / 2));
+          off.x = x; off.y = x * .2 + .18;
+          if (rolls) { if (type === "sphere") stage.rotation.set(0, 0, (1.6 - x) * 1.6); else stage.rotation.set(Math.PI / 2, (1.6 - x) * 1.6, 0); }
+          if (k === 1 && t > 2.2) { ready = true; off.x = 0; off.y = .4; stage.rotation.set(.45, -.6, 0); ask(); }
+        });
+      };
+    } else { off.y = .4; ask(); }
+    function ask() { $("ask").textContent = "الجولة " + AR(s.round + 1) + ": " + s.prompt + " اسحبه بإصبعك إلى السلة المناسبة."; }
+    anims.push(dt => { if (ready && !gesture.held) stage.rotateOnWorldAxis(V(0, 1, 0), dt * .7); });
+    gesture = {
+      held: false,
+      start(r) { if (!ready || r.ray.distanceToPoint(stage.position) > 1.6) return false; this.held = true; return true; },
+      move(dx, dy) { const u = unitsPerPixel(); off.x += dx * u; off.y -= dy * u; },
+      end() {
+        this.held = false;
+        const bin = off.x > 1.3 ? 0 : off.x < -1.3 ? 1 : -1;
+        if (bin < 0) { off.x = 0; off.y = .4; return; }
+        if (bin !== s.answer) { beep(220); off.x = 0; off.y = .4; say("ليست هذه السلة. تأمّل " + s.label + " من كل جهة."); return; }
+        win(); good++; caught.push(type); chips(steps.length, good, "🐟"); ready = false; gesture.held = true;
+        off.x = bin === 0 ? 2.35 : -2.35; off.y = -1.9; stage.scale.setScalar(.4);
+        say("أحسنت! " + s.label + ": " + s.bins[bin] + ".", true, true);
+        button("التالي ←", "go", () => { i++; if (i < steps.length) load(); else finish("path2", "🎣 صنّفتَ المجسمات كلها!", net); });
+      },
+    };
+  }
+  load();
+}
+function net() {
+  const g = new THREE.Group();
+  const bag = add(new THREE.IcosahedronGeometry(2, 2), mat(0xf3d9a0, { wireframe: true }), g); bag.scale.y = .85;
+  const inside = [...new Set(caught)].map((t, i, all) => { const s = solid(t), a = i / all.length * Math.PI * 2; s.g.scale.setScalar(.36); s.g.position.set(Math.cos(a) * 1, Math.sin(a) * .8, 0); g.add(s.g); return s.g; });
+  const knot = add(new THREE.TorusGeometry(.35, .1, 8, 20), mat(0x8a5a2b), g); knot.position.y = 1.85;
+  return { g, walls: [bag], title: "🎣 شبكتك ممتلئة!", hint: "المس الشبكة لترفعها.", after: "صيد رائع! أجب عن أسئلة التقييم.",
+    open() { let t = 0; anims.push(dt => { t += dt; off.y = Math.min(.8, t * .6); inside.forEach(x => x.rotation.y += dt * 2); }); } };
+}
+
+/* ========== path 3 (high): repair the sunken ship — predict, then glue or cut ========== */
+function hull(parent) {
+  const g = new THREE.Group(); parent.add(g);
+  const wood = [mat(0x7a4a26, { roughness: .9 }), mat(0x8c5a30, { roughness: .9 })];
+  for (let i = 0; i < 5; i++) add(new THREE.BoxGeometry(4.6 + i * .8, .42, 1.4), wood[i % 2], g).position.y = i * .44;
+  add(new THREE.CylinderGeometry(.13, .16, 4.2, 10), wood[0], g).position.set(.4, 4, 0);
+  const sail = add(new THREE.PlaneGeometry(2, 1.9), mat(0xe8dfc8, { side: THREE.DoubleSide }), g); sail.position.set(1.5, 4.7, 0);
+  const hole = add(new THREE.CircleGeometry(.55, 7), mat(0x10202e), g); hole.position.set(-.8, .9, .72);
+  return { g, hole, sail };
+}
+function ship() {
+  stand.visible = rim.visible = true;
+  const TASKS = [
+    { kind: "glue", n: 2, title: "🧱 ألصق مكعبين", q: "توقّع: إذا ألصقنا مكعبين، ما المجسم الناتج؟", options: ["متوازي مستطيلات", "مكعب أكبر", "كرة"], answer: 0, why: "الناتج متوازي مستطيلات." },
+    { kind: "cut", title: "🔪 اقطع المكعب", q: "توقّع: إذا قطعنا المكعب من منتصفه، ماذا ينتج؟", options: ["متوازيا مستطيلات", "كرتان", "مخروطان"], answer: 0, why: "ينتج متوازيا مستطيلات." },
+    { kind: "look", title: "🔢 تأمّل النصف", q: "دوّر أحد النصفين: كم وجهاً له؟", options: ["٤", "٦", "٨"], answer: 1, why: "لكل نصف ٦ أوجه." },
+    { kind: "glue", n: 3, title: "🧱 ثلاثة مكعبات", q: "توقّع: إذا ألصقنا ثلاثة مكعبات في صف، ما المجسم الناتج؟", options: ["مكعب كبير", "متوازي مستطيلات", "أسطوانة"], answer: 1, why: "الناتج متوازي مستطيلات أطول." },
+  ];
+  let i = 0, wreck;
+  function load() {
+    const task = TASKS[i]; props.clear(); anims = []; gesture = null; noTurn = false; say(""); $("bottom").innerHTML = "";
+    wreck = hull(props); wreck.g.position.set(.3, -2.9, -6.5); wreck.g.rotation.z = -.14;
+    chips(TASKS.length, i, "🔧"); $("title").textContent = task.title; $("ask").textContent = task.q; off.y = .2;
+    let guess = -1;
+    if (task.kind === "glue") {
+      const list = show(...Array(task.n).fill("cube")); noTurn = true; stage.rotation.set(.3, -.25, 0); stage.scale.setScalar(task.n === 2 ? .68 : .52);
+      list.forEach((m, j) => m.g.position.x = (j - (task.n - 1) / 2) * 3.7);
+    }
+    if (task.kind === "cut") { const [a, b] = show("half", "half"); noTurn = true; stage.rotation.set(.3, -.2, 0); a.g.position.x = -.575; b.g.position.x = .575; }
+    if (task.kind === "look") { show("half"); }
+    task.options.forEach((text, k) => {
+      button(text, "choice", () => {
+        if (task.kind === "look") {
+          if (k !== task.answer) { beep(220); say("عُدّ مرة أخرى وأنت تدوّره."); return; }
+          win(); done("أحسنت! " + task.why); return;
+        }
+        guess = k; beep(520); $("bottom").innerHTML = "";
+        if (task.kind === "glue") glue(); else cut();
+      });
+    });
+    function reveal() { win(); noTurn = false; gesture = null; done((guess === task.answer ? "توقّعك صحيح! " : "توقّعتَ (" + task.options[guess] + ")، لكن انظر: ") + task.why); }
+    function glue() {
+      $("ask").textContent = "الآن اسحب المكعبات بإصبعك حتى تلتصق كلها.";
+      const list = models; let held = null;
+      gesture = {
+        start(r) {
+          held = list.find(m => r.intersectObjects(m.walls, false)[0]) || null; return !!held;
+        },
+        move(dx) { if (held) held.g.position.x = Math.max(-4.2, Math.min(4.2, held.g.position.x + dx * unitsPerPixel() / stage.scale.x)); },
+        end() {
+          const sorted = [...list].sort((a, b) => a.g.position.x - b.g.position.x);
+          let joined = 0;
+          for (let j = 1; j < sorted.length; j++) {
+            const a = sorted[j - 1].g, b = sorted[j].g;
+            if (b.position.x - a.position.x < 2.9) { joined++; if (held === sorted[j]) b.position.x = a.position.x + 2.3; else a.position.x = b.position.x - 2.3; }
+          }
+          if (joined) beep(700);
+          held = null;
+          if (joined === sorted.length - 1) {
+            const mid = sorted.reduce((s, m) => s + m.g.position.x, 0) / sorted.length;
+            sorted.forEach(m => slide(m.g, m.g.position.x - mid)); wreck.hole.visible = false; reveal();
+          }
+        },
+      };
+    }
+    function cut() {
+      $("ask").textContent = "الآن مرّر إصبعك على المكعب من الأعلى إلى الأسفل لتقطعه.";
+      const list = models; let from = null;
+      gesture = {
+        start(r, e) { from = [e.clientX, e.clientY]; return true; },
+        move() {},
+        end(e) {
+          const [cx, cy] = screenOf(stage.position), dy = e.clientY - from[1];
+          if (dy > 60 && Math.abs(e.clientX - from[0]) < dy && Math.abs((e.clientX + from[0]) / 2 - cx) < 110 && from[1] < cy + 30 && e.clientY > cy - 30) {
+            beep(880); slide(list[0].g, -1.7); slide(list[1].g, 1.7); reveal();
+          } else say("مرّر من فوق المكعب إلى تحته، على الخط الأوسط.");
+        },
+      };
+    }
+    function done(text) {
+      $("bottom").innerHTML = ""; say(text, true, true);
+      button("التالي ←", "go", () => { i++; if (i < TASKS.length) load(); else { chips(TASKS.length, TASKS.length, "🔧"); finish("path3", "⚓ أصلحتَ السفينة!", floating); } });
+    }
+  }
+  load();
+}
+function floating() {
+  const g = new THREE.Group(), boat = hull(g); boat.g.scale.setScalar(.6); boat.g.position.y = -1.6; boat.hole.visible = false;
+  const hit = add(new THREE.BoxGeometry(5, 4, 2), new THREE.MeshBasicMaterial({ visible: false }), g); hit.position.y = -.2;
+  return { g, walls: [hit], title: "⚓ السفينة جاهزة!", hint: "المس السفينة لتطفو.", after: "السفينة تطفو! أجب عن أسئلة التقييم.",
+    open() { let t = 0; anims.push(dt => { t += dt; off.y = Math.min(1.6, t * .55); g.rotation.z = Math.sin(t * 2) * .06; }); } };
+}
+
+world.position.y = -30;                       // the diver is still at the surface
+if (N) {
+  const [t, p] = [["🐚 محارات اللؤلؤ", "لؤلؤ يبحث عن لآلئ مخبأة في المحار. سمِّ المجسمات لتصنع عقداً."],
+                  ["🧺 سلال الصيّاد", "ساعد الصيّاد: اختبر المجسمات وضعها في سلالها."],
+                  ["⚓ السفينة الغارقة", "سفينة غارقة تحتاج إلى ترميم. توقّع ثم ألصق واقطع."]][N - 1];
+  $("intro-title").textContent = t; $("intro-text").textContent = p;
+}
+$("go").onclick = () => {
+  $("intro").hidden = true; document.body.classList.remove("intro");
+  dive(3.4, true, null, () => [goal, shells, baskets, ship][N]());
+};
+
+/* ---------- drag on the solid turns it; drag on the sea looks around 360° ---------- */
+const ray = new THREE.Raycaster(), cv = renderer.domElement;
+let down = null, last = null, moved = 0, onSolid = false, grabbed = false, yaw = 0, pitch = 0;
+const aim = (x, y) => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1), camera); };
+const base = new THREE.Quaternion();
+function look() {
+  camera.quaternion.setFromAxisAngle(V(0, 1, 0), yaw).multiply(base).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), pitch));
+  camera.updateMatrixWorld();
+  $("home").hidden = !(Math.abs(Math.atan2(Math.sin(yaw), Math.cos(yaw))) > .45 || Math.abs(pitch) > .35);
+}
+$("home").onclick = () => { yaw = pitch = 0; look(); };
+cv.addEventListener("pointerdown", e => {
+  down = last = [e.clientX, e.clientY]; moved = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  aim(e.clientX, e.clientY); grabbed = !!(gesture && gesture.start(ray, e)); onSolid = models.length > 0 && ray.ray.distanceToPoint(stage.position) < 3;
+});
+cv.addEventListener("pointermove", e => {
+  if (!down) return;
+  const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
+  moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1]));
+  if (grabbed) { gesture.move(dx, dy); return; }
+  if (moved < 10) return;
+  if (onSolid) {
+    if (noTurn) return;
+    stage.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), dx * .01));
+    stage.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), dy * .01));
+  } else { yaw += dx * .006; pitch = Math.max(-.5, Math.min(.6, pitch + dy * .004)); look(); }
+});
+cv.addEventListener("pointerup", e => {
+  if (down && grabbed && gesture) gesture.end(e);
+  else if (down && moved < 10 && tapHandler) { aim(e.clientX, e.clientY); tapHandler(ray); }
+  down = null; grabbed = false;
+});
+cv.addEventListener("pointercancel", () => down = null);
+function size() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  const d = Math.max(EYE.z, 8.8 / camera.aspect);    // the whole solid fits on a narrow phone
+  camera.position.set(0, EYE.y, d); camera.lookAt(0, 1.15, 0); base.copy(camera.quaternion);
+  scene.fog.near = d + 2; scene.fog.far = d + 24;
+  camera.updateProjectionMatrix(); look();
+}
+addEventListener("resize", size); size();
+
+window.SOLID = { camera, stage, props, get models() { return models; }, get model() { return models[0]; }, get off() { return off; } };
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let prev = 0;
+renderer.setAnimationLoop(ms => {
+  const t = ms / 1000, dt = Math.min(.1, t - prev); prev = t;
+  for (const w of tweens) { w.t += dt; const k = Math.max(0, Math.min(1, w.t)); w.obj.position.x = w.from + (w.to - w.from) * k * k * (3 - 2 * k); }
+  for (const fn of anims) fn(dt);
+  if (!calm) {
+    for (const w of weeds) w.seg.rotation.z = Math.sin(t * 1.3 + w.phase + w.i * .5) * .11;
+    for (const f of fishes) { f.g.position.set((((t * f.speed + f.off) % 34) + 34) % 34 - 17, f.y + Math.sin(t + f.off) * .25, f.z); f.g.rotation.y = f.speed > 0 ? 0 : Math.PI; }
+    for (const o of bubbles) { o.b.position.y += o.v * dt; if (o.b.position.y > 7) o.b.position.y = FLOOR; }
+    const v = water.geometry.attributes.position;
+    for (let i = 0; i < v.count; i++) v.setY(i, Math.sin(v.getX(i) * .9 + t * 2) * .18 + Math.cos(v.getZ(i) * .7 + t * 1.6) * .18);
+    v.needsUpdate = true;
+  }
+  const bob = calm ? 0 : Math.sin(t * 1.1) * .08;
+  if (lift) { const k = Math.min(1, dt * 5); lift.y += (lift.ty - lift.y) * k; lift.s += (lift.ts - lift.s) * k; stage.scale.setScalar(lift.s); stage.position.y = lift.y + bob; }
+  else { const k = Math.min(1, dt * 14); stage.position.x += (off.x - stage.position.x) * k; stage.position.y += (off.y + bob - stage.position.y) * k; }
+  if (lidOpen) lidOpen.rotation.x += (-1.9 - lidOpen.rotation.x) * Math.min(1, dt * 3.5);
+  if (diving) {
+    const d = diving; d.t += dt;
+    const k = Math.min(1, d.t / d.dur), e = k * k * (3 - 2 * k);
+    if (d.first) { world.position.y = -30 * (1 - e); water.position.y = 4.7 + 22 * e; }
+    else {
+      if (e >= .5 && !d.half) { d.half = true; if (d.mid) d.mid(); stage.visible = false; }
+      world.position.y = e < .5 ? 48 * e : -48 * (1 - e);
+    }
+    for (const o of bubbles) { o.b.position.y -= o.v * dt * -7; if (o.b.position.y > 7) o.b.position.y = FLOOR; }
+    if (k === 1) { diving = null; stage.visible = true; world.position.y = 0; document.body.classList.remove("diving"); d.done(); }
+  }
+  renderer.render(scene, camera);
+});
+</script>
+<footer style="text-align:center;padding:14px;font-size:14px">إعداد: إسراء سعيد القيدوم · الرقم الأكاديمي: 202207409 · الشعبة: 4</footer>
+</body>
+</html>
