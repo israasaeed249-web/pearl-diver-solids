@@ -40,7 +40,7 @@ export function makeWorld({ THREE, scene, camera, world, reef, floor, stand, rim
   const arms = [-1, 1].map(s => { const a = limb(s * .42, .78, .46, .44, .12, CLOTH, SKIN); ball(.12, SKIN, a.end); a.s = s; return a; });
   const legs = [-1, 1].map(s => {
     const l = limb(s * .18, 0, .62, .58, .14, 0xffffff, SKIN); l.s = s;
-    const fin = put(new THREE.ConeGeometry(.27, .8, 18), 0xff8a1f, l.end, 0, -.04, .3); fin.rotation.x = -Math.PI / 2; fin.scale.z = .22;
+    const fin = put(new THREE.ConeGeometry(.27, .8, 18), 0xff8a1f, l.end, 0, -.04, .3); fin.rotation.x = -Math.PI / 2; fin.scale.z = .22; l.fin = fin;
     ball(.14, 0xe8711a, l.end);
     return l;
   });
@@ -238,11 +238,17 @@ export function makeWorld({ THREE, scene, camera, world, reef, floor, stand, rim
       if (kind === "dive") { z = 2.95; bend = 0; }
       if (kind === "cheer") { z = 2.5; bend = Math.sin(t * 14) * .3; }
       a.top.rotation.set(0, 0, a.s * z); a.joint.rotation.set(0, 0, a.s * bend);
+      if (kind === "walk") { a.top.rotation.set(Math.sin(t * 9) * .55 * a.s, 0, a.s * .14); a.joint.rotation.set(-.35, 0, 0); }
+      if (kind === "stand") { a.top.rotation.z = a.s * .22; a.joint.rotation.z = a.s * .12; }
+      if (kind === "row") { a.top.rotation.set(-1.15 - Math.sin(t) * .5, 0, a.s * .28); a.joint.rotation.set(-.55 + Math.sin(t) * .45, 0, 0); }
     }
     for (const l of legs) {
       const speed = kind === "dive" ? 15 : 3.2, amp = kind === "dive" ? .5 : kind === "wave" ? 0 : .28;
       const k = Math.sin(t * speed + (l.s > 0 ? 0 : Math.PI));
       l.top.rotation.set(k * amp, 0, l.s * .06); l.joint.rotation.x = amp * (.5 - k * .5);
+      if (kind === "walk") { const w = Math.sin(t * 9 + (l.s > 0 ? 0 : Math.PI)); l.top.rotation.x = w * .6; l.joint.rotation.x = Math.max(0, -w) * .9; }
+      if (kind === "stand") { l.top.rotation.x = 0; l.joint.rotation.x = 0; }
+      if (kind === "row") { l.top.rotation.x = -1.35; l.joint.rotation.x = 1.3; }
     }
   }
 
@@ -266,6 +272,10 @@ export function makeWorld({ THREE, scene, camera, world, reef, floor, stand, rim
   return {
     diver,
     layout,
+    kit: { diver, legs, fins: legs.map(l => l.fin), pose, burst, puff, group, put, ball, pill, box, tube, mat, boat, palm, starfish, dolphin, anchor, barrel },
+    /* a path arrives by its own trip, not by diving */
+    arrive() { state = "swim"; launch.visible = false; legs.forEach(l => l.fin.visible = true); },
+    traveling() { state = "trip"; launch.visible = false; },
     celebrate(at3) { cheer = 1.3; burst(at3); surprise(); },
     /* tap on the diver: a somersault */
     tapped(r) { if (state !== "swim" || !r.intersectObject(diver, true)[0]) return false; flipT = 1; cheer = 1; burst(diver.position, 16, 2.5); return true; },
@@ -297,13 +307,14 @@ export function makeWorld({ THREE, scene, camera, world, reef, floor, stand, rim
       for (const o of breath) { if (o.life > 0) { o.life -= dt; o.b.position.y += dt * 2.4; o.b.position.x += Math.sin(t * 9 + o.b.position.y * 3) * dt * .3; if (o.life <= 0) o.b.position.y = -99; } }
       for (const s of sparks) { if (s.life > 0) { s.life -= dt; s.v.y -= 7 * dt; s.o.position.addScaledVector(s.v, dt); s.o.rotation.x += dt * 8; s.o.rotation.y += dt * 6; if (s.life <= 0) s.o.visible = false; } }
       if (cheer > 0) cheer -= dt;
+      if (state === "trip" || (N === 3 && state === "swim")) return;
       if (state === "intro") {
         launch.position.set(start.x, start.y - 2.1 * size + Math.sin(t * 1.6) * .07, start.z); launch.scale.setScalar(size * .95);
         diver.position.set(start.x, launch.position.y + (deck + 1.55) * size, start.z + .4); diver.scale.setScalar(size * 1.1); diver.rotation.set(0, Math.sin(t * .9) * .25, 0);
         pose("wave", t);
       } else if (state === "dive") pose("dive", t);
       else {
-        const standing = N === 2;
+        const standing = N !== 0;
         diver.position.set(rest.x, rest.y + (standing ? 0 : Math.sin(t * 1.5) * .18), rest.z); diver.scale.setScalar(size);
         if (flipT > 0) flipT = Math.max(0, flipT - dt * 1.3);
         diver.rotation.set(flipT ? smooth(1 - flipT) * Math.PI * 2 : 0, -.35 + (cheer > 0 ? cheer * 9.66 : Math.sin(t * .7) * .2), standing ? 0 : Math.sin(t * 1.1) * .08);

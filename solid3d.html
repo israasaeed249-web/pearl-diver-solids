@@ -49,6 +49,9 @@ body.w1{background:linear-gradient(#c9f6ff 0%,#63d9e0 30%,#1fb3bd 65%,#0d7f96 10
 body.w2{background:linear-gradient(#6b5b9e 0%,#d9718c 24%,#ff9d6e 40%,#ffd28a 52%,#2f7fa8 53%,#1d5478 100%)}
 body.w3{background:linear-gradient(#57c2a8 0%,#1f7f78 30%,#0d4a52 62%,#062a35 100%)}
 body.w2 .rays{display:none}
+.top,.msg,.bottom{z-index:2}
+#dark{position:fixed;inset:0;pointer-events:none;background:rgba(2,14,24,.95);--x:50%;--y:55%;--sx:50%;--sy:74%;-webkit-mask:radial-gradient(circle at var(--x) var(--y),transparent 0 75px,#000 140px),radial-gradient(circle at var(--sx) var(--sy),transparent 0 70px,#000 135px);-webkit-mask-composite:source-in;mask:radial-gradient(circle at var(--x) var(--y),transparent 0 75px,#000 140px),radial-gradient(circle at var(--sx) var(--sy),transparent 0 70px,#000 135px);mask-composite:intersect}
+body.w1 .deep,body.w2 .deep,body.w3 .deep{transition:none;background:#fff}
 body.w1>footer{background:rgba(4,54,80,.7)}
 /* the builder adds the credit footer */
 body>footer{position:fixed;bottom:0;left:0;right:0;padding:2px!important;font-size:11px!important;pointer-events:none}
@@ -64,6 +67,7 @@ body>footer{position:fixed;bottom:0;left:0;right:0;padding:2px!important;font-si
   <p class="ask" id="ask">نجهّز قاع البحر…</p>
 </div>
 <p id="depth" hidden></p>
+<div id="dark" hidden></div>
 <p class="msg" id="msg" hidden></p>
 <figure id="photo" hidden><img alt=""><figcaption></figcaption></figure>
 <button id="home" type="button" hidden>⌖ ارجع إلى الكنز</button>
@@ -152,6 +156,10 @@ const water = add(sea, new THREE.MeshBasicMaterial({ color: 0xd8fbff, transparen
 water.position.set(0, 4.7, -12);
 let diving = null, deeper = 0;
 function dive(dur, first, mid, done) {
+  if (N) {                                   // the three paths never dive: a soft flash changes the scene
+    diving = { t: 0, dur: calm ? .1 : .9, hop: true, mid, done, half: false };
+    document.body.classList.add("diving"); stage.visible = false; say(""); return;
+  }
   diving = { t: 0, dur: calm ? .1 : dur, first, mid, done, half: false };
   document.body.classList.add("diving"); stage.visible = false; say("");
   place.beginDive(); deeper += first ? 6 : 4;
@@ -615,19 +623,33 @@ function floating() {
     open() { let t = 0; anims.push(dt => { t += dt; off.y = Math.min(1.6, t * .55); g.rotation.z = Math.sin(t * 2) * .06; }); } };
 }
 
-const { makeWorld } = await import("./worlds.js?v=3");
+const { makeWorld } = await import("./worlds.js?v=4");
 if (N) document.body.classList.add("w" + N);
 place = makeWorld({ THREE, scene, camera, world, reef, floor, stand, rim, water, fishes, bubbleMat, hemi, sun, N, FLOOR });
 world.position.y = -30;                       // the diver is still at the surface
+let trip = null;
 if (N) {
-  const [t, p] = [["🐚 محارات اللؤلؤ", "لؤلؤ يبحث عن لآلئ مخبأة في المحار. سمِّ المجسمات لتصنع عقداً."],
-                  ["🧺 سلال الصيّاد", "ساعد الصيّاد: اختبر المجسمات وضعها في سلالها."],
-                  ["⚓ السفينة الغارقة", "سفينة غارقة تحتاج إلى ترميم. توقّع ثم ألصق واقطع."]][N - 1];
+  const { makeTrip } = await import("./trips.js?v=2");
+  place.traveling();
+  trip = makeTrip({ THREE, scene, camera, place, N, AR, $, chips, button, say, beep, win: () => { beep(880); setTimeout(() => beep(1175), 160); } });
+  water.visible = false; fishes.forEach(f => f.g.visible = false);
+  if (N === 3) { reef.visible = false; }
+}
+if (N) {
+  const [t, p] = [["🐚 محارات اللؤلؤ", "امشِ مع لؤلؤ على الشاطئ حتى تصلا إلى المحار، ثم سمِّ المجسمات."],
+                  ["🧺 سلال الصيّاد", "جدّف مع لؤلؤ إلى الرصيف، ثم ضع المجسمات في سلالها."],
+                  ["⚓ السفينة الغارقة", "اركب الغوّاصة وابحث بالكشّاف عن السفينة الغارقة، ثم رمّمها."]][N - 1];
   $("intro-title").textContent = t; $("intro-text").textContent = p;
+  $("go").textContent = ["👣 ابدأ المشي", "🚣 اركب القارب", "🔦 شغّل الغوّاصة"][N - 1];
 }
 $("go").onclick = () => {
   $("intro").hidden = true; document.body.classList.remove("intro");
-  dive(4.6, true, null, () => [goal, shells, baskets, ship][N]());
+  if (!trip) { dive(4.6, true, null, goal); return; }
+  trip.begin(() => {
+    $("bottom").innerHTML = ""; place.arrive(); world.position.y = 0;
+    water.visible = N !== 2; fishes.forEach(f => f.g.visible = N !== 2); reef.visible = N !== 2;
+    [null, shells, baskets, ship][N]();
+  });
 };
 
 /* ---------- drag on the solid turns it; drag on the sea looks around 360° ---------- */
@@ -643,10 +665,12 @@ function look() {
 $("home").onclick = () => { yaw = pitch = 0; look(); };
 cv.addEventListener("pointerdown", e => {
   down = last = [e.clientX, e.clientY]; moved = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  trip?.move(e.clientX, e.clientY);
   aim(e.clientX, e.clientY); grabbed = !!(gesture && gesture.start(ray, e)); onSolid = models.length > 0 && ray.ray.distanceToPoint(stage.position) < 3;
 });
 cv.addEventListener("pointermove", e => {
-  if (!down) return;
+  trip?.move(e.clientX, e.clientY);
+  if (!down || trip?.active) return;
   const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
   moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1]));
   if (grabbed) { gesture.move(dx, dy); return; }
@@ -659,6 +683,7 @@ cv.addEventListener("pointermove", e => {
 });
 cv.addEventListener("pointerup", e => {
   if (down && grabbed && gesture) gesture.end(e);
+  else if (trip?.active) { if (down && moved < 10 && !document.body.classList.contains("intro")) trip.tap(e.clientX, e.clientY); }
   else if (down && moved < 10) { aim(e.clientX, e.clientY); if (place.tapped(ray)) { beep(990); say("هيّا يا بطل! نكمل الغوص.", true); } else if (tapHandler) tapHandler(ray); }
   down = null; grabbed = false;
 });
@@ -694,7 +719,13 @@ renderer.setAnimationLoop(ms => {
   if (lift) { const k = Math.min(1, dt * 5); lift.y += (lift.ty - lift.y) * k; lift.s += (lift.ts - lift.s) * k; stage.scale.setScalar(lift.s); stage.position.y = lift.y + bob; }
   else { const k = Math.min(1, dt * 14); stage.position.x += (off.x - stage.position.x) * k; stage.position.y += (off.y + bob - stage.position.y) * k; }
   if (lidOpen) lidOpen.rotation.x += (-1.9 - lidOpen.rotation.x) * Math.min(1, dt * 3.5);
-  if (diving) {
+  if (diving && diving.hop) {
+    const d = diving; d.t += dt; const k = Math.min(1, d.t / d.dur);
+    $("deep").style.opacity = Math.sin(k * Math.PI) * .9;
+    if (k >= .5 && !d.half) { d.half = true; if (d.mid) d.mid(); }
+    stage.visible = k >= .5;
+    if (k === 1) { diving = null; stage.visible = true; $("deep").style.opacity = 0; document.body.classList.remove("diving"); d.done(); }
+  } else if (diving) {
     const d = diving; d.t += dt;
     const k = Math.min(1, d.t / d.dur), e = k * k * (3 - 2 * k);
     if (d.first) { world.position.y = -30 * (1 - e); water.position.y = 4.7 + 22 * e; }
@@ -704,11 +735,12 @@ renderer.setAnimationLoop(ms => {
     }
     place.diving(k, d.first);
     const m = $("depth"); m.hidden = false;
-    m.textContent = N === 2 ? "⛵ إلى رصيف الصيّاد…" : "⬇ العمق: " + AR(Math.round(deeper - (d.first ? 6 : 4) * (1 - e))) + " م";
+    m.textContent = "⬇ العمق: " + AR(Math.round(deeper - (d.first ? 6 : 4) * (1 - e))) + " م";
     for (const o of bubbles) { o.b.position.y -= o.v * dt * -7; if (o.b.position.y > 7) o.b.position.y = FLOOR; }
     if (k === 1) { diving = null; stage.visible = true; place.endDive(); $("depth").hidden = true; world.position.y = 0; document.body.classList.remove("diving"); d.done(); }
   }
   place.update(t, dt);
+  trip?.update(dt);
   renderer.render(scene, camera);
 });
 </script>
